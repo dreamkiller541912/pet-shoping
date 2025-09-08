@@ -1,19 +1,48 @@
+// src/components/Navbar.js
 import React from "react";
-import { AppBar, Toolbar, Typography, Button, Badge } from "@mui/material";
-import { Link } from "react-router-dom";
+import { AppBar, Toolbar, Typography, Button, Box, IconButton } from "@mui/material";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import PetsIcon from "@mui/icons-material/Pets";
+import { useNavigate } from "react-router-dom";
 
-function Navbar({ cart }) {
+function Navbar() {
+  const navigate = useNavigate();
+
   return (
-    <AppBar position="static">
+    <AppBar position="sticky" sx={{ bgcolor: "primary.main" }}>
       <Toolbar>
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          Pet Shop
+        {/* Logo + Title */}
+        <IconButton edge="start" color="inherit" onClick={() => navigate("/")}>
+          <PetsIcon fontSize="large" />
+        </IconButton>
+        <Typography
+          variant="h6"
+          sx={{ flexGrow: 1, cursor: "pointer" }}
+          onClick={() => navigate("/")}
+        >
+          Pet Shop 🐾
         </Typography>
-        <Button color="inherit" component={Link} to="/">Home</Button>
-        <Button color="inherit" component={Link} to="/shop">Shop</Button>
-        <Button color="inherit" component={Link} to="/cart">
-          Cart <Badge badgeContent={cart.length} color="secondary" sx={{ ml: 1 }} />
-        </Button>
+
+        {/* Links */}
+        <Box sx={{ display: "flex", gap: 2 }}>
+          <Button color="inherit" onClick={() => navigate("/")}>
+            Home
+          </Button>
+          <Button color="inherit" onClick={() => navigate("/shop")}>
+            Shop
+          </Button>
+          <Button color="inherit" onClick={() => navigate("/login")}>
+            Login
+          </Button>
+          <Button color="inherit" onClick={() => navigate("/signup")}>
+            Sign Up
+          </Button>
+        </Box>
+
+        {/* Cart Button */}
+        <IconButton color="inherit" onClick={() => navigate("/cart")}>
+          <ShoppingCartIcon />
+        </IconButton>
       </Toolbar>
     </AppBar>
   );

@@ -16,6 +16,14 @@ import BirdFood from "./pages/BirdFood";
 import Cart from "./pages/Cart";
 import PaymentPage from "./pages/PaymentPage";
 
+// admin
+import AdminHome from "./admin/AdminHome";
+import UserManagement from "./admin/UserManagement";
+import ProductManagement from "./admin/ProductManagement";
+import CategoryManagement from "./admin/CategoryManagement";
+import Reports from "./admin/Reports";
+import OrderManagement from "./admin/OrderManagement";
+
 function App() {
   const [cart, setCart] = useState([]); // global cart
 
@@ -33,6 +41,13 @@ function App() {
         <Route path="/bird-food" element={<BirdFood crt={cart} setCart={setCart} />} />
         <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
         <Route path="/payment" element={<PaymentPage cart={cart} setCart={setCart} />} />
+        <Route path="/admin" element={<AdminHome />} />
+        <Route path="/admin/users" element={<UserManagement />} />
+      <Route path="/admin/products" element={<ProductManagement />} />
+      <Route path="/admin/categories" element={<CategoryManagement />} />
+      <Route path="/admin/reports" element={<Reports />} />
+      <Route path="/admin/orders" element={<OrderManagement />} />
+
       </Routes>
     </Router>
   );

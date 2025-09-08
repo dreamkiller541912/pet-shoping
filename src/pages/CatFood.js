@@ -4,8 +4,8 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 
 const catFoodItems = [
-  { id: 1, name: "Premium Cat Kibble", price: 500, description: "High-quality dry food for adult cats.", image: "https://via.placeholder.com/150?text=Premium+Kibble" },
-  { id: 2, name: "Salmon Cat Treats", price: 200, description: "Tasty salmon-flavored treats.", image: "https://via.placeholder.com/150?text=Salmon+Treats" },
+  { id: 1, name: "Premium Cat Kibble", price: 500, description: "High-quality dry food for adult cats.", image: "https://tse2.mm.bing.net/th/id/OIP.UgIP1iCkYzJZsPR7v7GSCAHaHa?pid=Api&P=0&h=180" },
+  { id: 2, name: "Salmon Cat Treats", price: 200, description: "Tasty salmon-flavored treats.", image: "https://tse4.mm.bing.net/th/id/OIP.e9AYW4R62dkDUJ76oqSZOAHaHa?pid=Api&P=0&h=180" },
   // ... other items
 ];
 
