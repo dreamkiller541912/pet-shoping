@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Box, Typography, TextField, Button, Paper } from "@mui/material";
+import { Box, Typography, TextField, Button, Paper, Link } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
-function Login() {
+function Login({ setUser }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,6 +15,7 @@ function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
 
+    // Basic validation
     if (!email || !password) {
       setError("All fields are required");
       return;
@@ -27,14 +28,24 @@ function Login() {
 
     setError("");
 
-    // Check for admin credentials
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      alert("Admin login successful ✅");
-      navigate("/admin"); // redirect to admin panel
-    } else {
-      alert("Login successful ✅");
-      navigate("/shop"); // redirect to regular shop
+    // Admin login
+    if (email === ADMIN_EMAIL) {
+      if (password === ADMIN_PASSWORD) {
+        const adminUser = { name: "Admin", email, role: "admin" };
+        localStorage.setItem("user", JSON.stringify(adminUser));
+        setUser(adminUser);
+        navigate("/admin");
+      } else {
+        setError("Incorrect admin password");
+      }
+      return;
     }
+
+    // Normal user login (any email, any password)
+    const normalUser = { name: email.split("@")[0], email, role: "user" };
+    localStorage.setItem("user", JSON.stringify(normalUser));
+    setUser(normalUser);
+    navigate("/shop");
   };
 
   return (
@@ -44,14 +55,13 @@ function Login() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundImage: `url('https://images.unsplash.com/photo-1606312614822-92dc4ff550b0?auto=format&fit=crop&w=1470&q=80')`,
+        backgroundImage: `url('https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=1600&q=80')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         position: "relative",
       }}
     >
-      {/* Overlay for readability */}
       <Box
         sx={{
           position: "absolute",
@@ -64,18 +74,16 @@ function Login() {
         }}
       />
 
-      {/* Login form */}
       <Box sx={{ position: "relative", zIndex: 2, width: 400 }}>
         <Paper
           elevation={6}
           sx={{
             p: 4,
             borderRadius: 3,
-            backgroundColor: "rgba(255,255,255,0.85)", // slightly transparent
+            backgroundColor: "rgba(255,255,255,0.9)",
             textAlign: "center",
           }}
         >
-          {/* Logo */}
           <Box sx={{ mb: 3 }}>
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Paw_icon.svg/1200px-Paw_icon.svg.png"
@@ -118,6 +126,18 @@ function Login() {
               Login
             </Button>
           </Box>
+
+          {/* Sign Up Link */}
+          <Typography variant="body2" sx={{ mt: 2 }}>
+            Don't have an account?{" "}
+            <Link
+              component="button"
+              variant="body2"
+              onClick={() => navigate("/signup")}
+            >
+              Sign Up
+            </Link>
+          </Typography>
         </Paper>
       </Box>
     </Box>
