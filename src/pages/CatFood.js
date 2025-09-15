@@ -1,15 +1,26 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Box, Grid, Card, CardContent, CardMedia, Typography, Button, IconButton, TextField } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
-
-const catFoodItems = [
-  { id: 1, name: "Premium Cat Kibble", price: 500, description: "High-quality dry food for adult cats.", image: "https://tse2.mm.bing.net/th/id/OIP.UgIP1iCkYzJZsPR7v7GSCAHaHa?pid=Api&P=0&h=180" },
-  { id: 2, name: "Salmon Cat Treats", price: 200, description: "Tasty salmon-flavored treats.", image: "https://tse4.mm.bing.net/th/id/OIP.e9AYW4R62dkDUJ76oqSZOAHaHa?pid=Api&P=0&h=180" },
-  // ... other items
-];
+import axios from "axios";
 
 function CatFood({ cart, setCart }) {
+  const [catFoodItems, setCatFoodItems] = useState([]);
+
+  // Fetch products from backend
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/products");
+        // Filter only Cat Food products
+        const catProducts = res.data.filter(item => item.category.toLowerCase().includes("cat"));
+        setCatFoodItems(catProducts);
+      } catch (err) {
+        console.error("Error fetching products:", err);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const getQuantity = (itemId) => {
     const existing = cart.find(i => i.id === itemId);
@@ -47,7 +58,7 @@ function CatFood({ cart, setCart }) {
       <Typography variant="h4" align="center" gutterBottom>Cat Food Products 🐱</Typography>
       <Grid container spacing={3} sx={{ mt: 2 }}>
         {catFoodItems.map((item) => (
-          <Grid item xs={12} sm={6} md={4} key={item.id}>
+          <Grid item xs={12} sm={6} md={4} key={item._id}>
             <Card elevation={3} sx={{ p: 2 }}>
               <CardMedia
                 component="img"
@@ -58,7 +69,7 @@ function CatFood({ cart, setCart }) {
               />
               <CardContent>
                 <Typography variant="h6">{item.name}</Typography>
-                <Typography variant="body2" sx={{ mb: 1 }}>{item.description}</Typography>
+                <Typography variant="body2" sx={{ mb: 1 }}>{item.description || "Delicious cat food"}</Typography>
                 <Typography variant="subtitle1" color="primary">₹{item.price}</Typography>
               </CardContent>
 
@@ -66,7 +77,7 @@ function CatFood({ cart, setCart }) {
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 1, mt: 1 }}>
                 <IconButton color="secondary" onClick={() => decrement(item)}><RemoveIcon /></IconButton>
                 <TextField
-                  value={getQuantity(item.id)}
+                  value={getQuantity(item._id)}
                   inputProps={{ readOnly: true, style: { textAlign: 'center', width: 40 } }}
                   variant="outlined"
                   size="small"

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 
 // Components
 import Navbar from "./components/Navbar";
@@ -25,10 +25,22 @@ import CategoryManagement from "./admin/CategoryManagement";
 import Reports from "./admin/Reports";
 import OrderManagement from "./admin/OrderManagement";
 
+// Wrapper to conditionally render Navbar
+function Layout({ children, cart, user, setUser }) {
+  const location = useLocation();
+  const hideNavbar = location.pathname === "/login" || location.pathname === "/signup";
+
+  return (
+    <>
+      {!hideNavbar && <Navbar cart={cart} user={user} setUser={setUser} />}
+      {children}
+    </>
+  );
+}
+
 function App() {
   const [cart, setCart] = useState([]);
 
-  // Load logged-in user from localStorage
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
     return savedUser ? JSON.parse(savedUser) : null;
@@ -36,127 +48,127 @@ function App() {
 
   return (
     <Router>
-      <Navbar cart={cart} user={user} setUser={setUser} />
-      <Routes>
-        {/* Public routes */}
-        <Route path="/" element={<Home user={user} />} />
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/signup" element={<SignUp setUser={setUser} />} />
+      <Layout cart={cart} user={user} setUser={setUser}>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/" element={<Home user={user} />} />
+          <Route path="/login" element={<Login setUser={setUser} />} />
+          <Route path="/signup" element={<SignUp setUser={setUser} />} />
 
-        {/* Protected Shop page */}
-        <Route
-          path="/shop"
-          element={
-            <ProtectedRoute user={user}>
-              <Shop />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected shop & product pages */}
+          <Route
+            path="/shop"
+            element={
+              <ProtectedRoute user={user}>
+                <Shop />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/catfood"
+            element={
+              <ProtectedRoute user={user}>
+                <CatFood cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dogfood"
+            element={
+              <ProtectedRoute user={user}>
+                <DogFood cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/fishfood"
+            element={
+              <ProtectedRoute user={user}>
+                <FishFood cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/birdfood"
+            element={
+              <ProtectedRoute user={user}>
+                <BirdFood cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected product pages (logged-in users only) */}
-        <Route
-          path="/catfood"
-          element={
-            <ProtectedRoute user={user}>
-              <CatFood cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dogfood"
-          element={
-            <ProtectedRoute user={user}>
-              <DogFood cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/fishfood"
-          element={
-            <ProtectedRoute user={user}>
-              <FishFood cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/birdfood"
-          element={
-            <ProtectedRoute user={user}>
-              <BirdFood cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
+          {/* Cart & Payment */}
+          <Route
+            path="/cart"
+            element={
+              <ProtectedRoute user={user}>
+                <Cart cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment"
+            element={
+              <ProtectedRoute user={user}>
+                <PaymentPage cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Cart & Payment (protected) */}
-        <Route
-          path="/cart"
-          element={
-            <ProtectedRoute user={user}>
-              <Cart cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/payment"
-          element={
-            <ProtectedRoute user={user}>
-              <PaymentPage cart={cart} setCart={setCart} />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Admin (admin-only routes) */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <AdminHome />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <UserManagement />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/products"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <ProductManagement />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/categories"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <CategoryManagement />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/reports"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <Reports />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/orders"
-          element={
-            <ProtectedRoute user={user} adminOnly>
-              <OrderManagement />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+          {/* Admin routes */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <AdminHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <UserManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <ProductManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/categories"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <CategoryManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <Reports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/orders"
+            element={
+              <ProtectedRoute user={user} adminOnly>
+                <OrderManagement />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Layout>
     </Router>
   );
 }
 
 export default App;
+

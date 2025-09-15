@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -12,25 +12,84 @@ import {
   Paper,
   MenuItem,
   Select,
-  InputLabel,
+  InputLabel, 
   FormControl,
+  Alert,
 } from "@mui/material";
+import axios from "axios";
 
 function ProductManagement() {
   const categories = ["Bird Food", "Cat Food", "Dog Food", "Fish Food"];
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState({ name: "", price: "", category: "", image: "" });
   const [filterCategory, setFilterCategory] = useState("");
+  const [error, setError] = useState("");
 
-  const handleAdd = () => {
-    if (!form.name || !form.price || !form.category || !form.image) return;
-    setProducts([...products, { id: Date.now(), ...form }]);
-    setForm({ name: "", price: "", category: "", image: "" });
+  // JWT token for admin authentication
+  const token = localStorage.getItem("token");
+
+  // Fetch products from backend on mount
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/products");
+      setProducts(res.data);
+    } catch (err) {
+      console.error("Error fetching products:", err.response?.data || err.message);
+      setError("Failed to fetch products from server");
+    }
   };
 
-  const handleDelete = (id) => setProducts(products.filter((p) => p.id !== id));
+  // Add product to MongoDB
+  const handleAdd = async () => {
+    setError("");
+    if (!form.name || !form.price || !form.category || !form.image) {
+      setError("Please fill all fields");
+      return;
+    }
 
-  // Filter products based on selected category
+    if (!token) {
+      setError("You must be logged in as admin to add products");
+      return;
+    }
+
+    try {
+      const res = await axios.post(
+        "http://localhost:5000/api/products",
+        form,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setProducts([...products, res.data]);
+      setForm({ name: "", price: "", category: "", image: "" });
+    } catch (err) {
+      console.error("Error adding product:", err.response?.data || err.message);
+      setError(err.response?.data?.message || "Failed to add product. Make sure you are admin.");
+    }
+  };
+
+  // Delete product from MongoDB
+  const handleDelete = async (id) => {
+    setError("");
+    if (!token) {
+      setError("You must be logged in as admin to delete products");
+      return;
+    }
+
+    try {
+      await axios.delete(`http://localhost:5000/api/products/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setProducts(products.filter((p) => p._id !== id));
+    } catch (err) {
+      console.error("Error deleting product:", err.response?.data || err.message);
+      setError(err.response?.data?.message || "Failed to delete product");
+    }
+  };
+
+  // Filter products by category
   const displayedProducts = filterCategory
     ? products.filter((p) => p.category === filterCategory)
     : products;
@@ -40,6 +99,8 @@ function ProductManagement() {
       <Typography variant="h5" gutterBottom>
         Manage Products
       </Typography>
+
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       {/* Add Product Form */}
       <Paper sx={{ p: 3, mb: 3, display: "flex", gap: 2, flexWrap: "wrap" }}>
@@ -63,19 +124,14 @@ function ProductManagement() {
           <InputLabel>Category</InputLabel>
           <Select
             value={form.category}
-            label="Category"
             onChange={(e) => setForm({ ...form, category: e.target.value })}
           >
             {categories.map((cat) => (
-              <MenuItem key={cat} value={cat}>
-                {cat}
-              </MenuItem>
+              <MenuItem key={cat} value={cat}>{cat}</MenuItem>
             ))}
           </Select>
         </FormControl>
-        <Button variant="contained" onClick={handleAdd}>
-          Add
-        </Button>
+        <Button variant="contained" onClick={handleAdd}>Add</Button>
       </Paper>
 
       {/* Filter Products by Category */}
@@ -83,14 +139,11 @@ function ProductManagement() {
         <InputLabel>Filter by Category</InputLabel>
         <Select
           value={filterCategory}
-          label="Filter by Category"
           onChange={(e) => setFilterCategory(e.target.value)}
         >
           <MenuItem value="">All</MenuItem>
           {categories.map((cat) => (
-            <MenuItem key={cat} value={cat}>
-              {cat}
-            </MenuItem>
+            <MenuItem key={cat} value={cat}>{cat}</MenuItem>
           ))}
         </Select>
       </FormControl>
@@ -108,7 +161,7 @@ function ProductManagement() {
         </TableHead>
         <TableBody>
           {displayedProducts.map((p) => (
-            <TableRow key={p.id}>
+            <TableRow key={p._id}>
               <TableCell>
                 {p.image && (
                   <img
@@ -122,7 +175,7 @@ function ProductManagement() {
               <TableCell>₹{p.price}</TableCell>
               <TableCell>{p.category}</TableCell>
               <TableCell>
-                <Button color="error" onClick={() => handleDelete(p.id)}>
+                <Button color="error" onClick={() => handleDelete(p._id)}>
                   Delete
                 </Button>
               </TableCell>

@@ -3,10 +3,10 @@ import { Box, Typography, Grid, Card, CardContent, Button } from "@mui/material"
 import { useNavigate } from "react-router-dom";
 
 const categories = [
-  { name: "Cat", description: "All cat products 🐱", path: "/cat-food" },
-  { name: "Dog", description: "All dog products 🐶", path: "/dog-food" },
-  { name: "Fish", description: "Aquatic pets 🐠", path: "/fish-food" },
-  { name: "Bird", description: "Bird supplies 🐦", path: "/bird-food" },
+  { name: "Cat", description: "All cat products 🐱", path: "/catfood" },
+  { name: "Dog", description: "All dog products 🐶", path: "/dogfood" },
+  { name: "Fish", description: "Aquatic pets 🐠", path: "/fishfood" },
+  { name: "Bird", description: "Bird supplies 🐦", path: "/birdfood" },
 ];
 
 function Shop() {
