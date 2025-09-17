@@ -1,16 +1,26 @@
 import React, { useState } from "react";
+import axios from "axios";
 import { Box, Typography, Grid, TextField, Button, Radio, RadioGroup, FormControlLabel, FormLabel, Card, CardContent } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
 function PaymentPage({ cart, setCart }) {
+  const navigate = useNavigate();
   const totalPrice = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
 
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [cardForm, setCardForm] = useState({ name: "", cardNumber: "", expiry: "", cvv: "" });
   const [upiId, setUpiId] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleCardChange = (e) => setCardForm({ ...cardForm, [e.target.name]: e.target.value });
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
+    // Validate form
+    if (!cart || cart.length === 0) {
+      alert("Cart is empty!");
+      return;
+    }
+
     if (paymentMethod === "card") {
       const { name, cardNumber, expiry, cvv } = cardForm;
       if (!name || !cardNumber || !expiry || !cvv) {
@@ -24,8 +34,32 @@ function PaymentPage({ cart, setCart }) {
       }
     }
 
-    alert(`Payment successful! Total: ₹${totalPrice}`);
-    setCart([]); // Clear cart after payment
+    // Prepare order payload
+    const orderPayload = {
+      items: cart.map((item) => ({
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity || 1,
+      })),
+      totalPrice,
+      paymentMethod,
+      paymentDetails: paymentMethod === "card" ? cardForm : { upiId },
+    };
+
+    try {
+      setLoading(true);
+      const response = await axios.post("http://localhost:5000/api/orders", orderPayload);
+      console.log("Order Response:", response.data);
+
+      alert("Payment successful! Order placed ✅");
+      setCart([]); // clear cart
+      navigate("/"); // redirect to homepage or order success page
+    } catch (err) {
+      console.error("Payment error:", err);
+      alert("Payment failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,10 +85,7 @@ function PaymentPage({ cart, setCart }) {
       <Card sx={{ p: 2, mb: 3 }}>
         <CardContent>
           <FormLabel component="legend">Select Payment Method:</FormLabel>
-          <RadioGroup
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value)}
-          >
+          <RadioGroup value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
             <FormControlLabel value="card" control={<Radio />} label="Credit/Debit Card" />
             <FormControlLabel value="upi" control={<Radio />} label="UPI" />
           </RadioGroup>
@@ -122,8 +153,9 @@ function PaymentPage({ cart, setCart }) {
         fullWidth
         sx={{ py: 1.5 }}
         onClick={handlePayment}
+        disabled={loading}
       >
-        Pay ₹{totalPrice}
+        {loading ? "Processing..." : `Pay ₹${totalPrice}`}
       </Button>
     </Box>
   );

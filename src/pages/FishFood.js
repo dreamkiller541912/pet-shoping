@@ -1,52 +1,76 @@
-import React from "react";
-import { Box, Grid, Card, CardContent, CardMedia, Typography, Button, IconButton, TextField } from "@mui/material";
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Button,
+  IconButton,
+  TextField,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
-
-const fishFoodItems = [
-  { id: 1, name: "Flake Food", price: 150, description: "Nourishing flakes for tropical fish.", image: "https://via.placeholder.com/150?text=Flake+Food" },
-  { id: 2, name: "Pellet Food", price: 200, description: "Sinking pellets for bottom feeders.", image: "https://via.placeholder.com/150?text=Pellet+Food" },
-  { id: 3, name: "Freeze-Dried Bloodworms", price: 250, description: "Protein-rich treats.", image: "https://via.placeholder.com/150?text=Bloodworms" },
-  { id: 4, name: "Tropical Fish Mix", price: 300, description: "Balanced diet for tropical fish.", image: "https://via.placeholder.com/150?text=Tropical+Mix" },
-  { id: 5, name: "Goldfish Flakes", price: 180, description: "Special flakes for goldfish.", image: "https://via.placeholder.com/150?text=Goldfish+Flakes" },
-  { id: 6, name: "Shrimp Pellets", price: 220, description: "For small freshwater fish.", image: "https://via.placeholder.com/150?text=Shrimp+Pellets" },
-  { id: 7, name: "Algae Wafers", price: 200, description: "For herbivorous fish.", image: "https://via.placeholder.com/150?text=Algae+Wafers" },
-  { id: 8, name: "Frozen Brine Shrimp", price: 300, description: "Protein-rich frozen food.", image: "https://via.placeholder.com/150?text=Brine+Shrimp" },
-  { id: 9, name: "Cichlid Pellets", price: 350, description: "Special nutrition for cichlids.", image: "https://via.placeholder.com/150?text=Cichlid+Pellets" },
-  { id: 10, name: "Tetra Min Flakes", price: 150, description: "Daily nutrition for tetras.", image: "https://via.placeholder.com/150?text=Tetra+Min" },
-];
+import axios from "axios";
 
 function FishFood({ cart, setCart }) {
+  const [products, setProducts] = useState([]);
 
+  // Fetch fish food products from backend
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/products");
+        const filtered = res.data.filter((item) =>
+          item.category.toLowerCase().includes("fish")
+        );
+        setProducts(filtered);
+      } catch (err) {
+        console.error("Error fetching fish food:", err);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  // Get quantity from cart
   const getQuantity = (itemId) => {
-    const existing = cart.find(i => i.id === itemId);
+    const existing = cart.find((i) => i._id === itemId);
     return existing ? existing.quantity : 0;
   };
 
   const increment = (item) => {
-    const existing = cart.find(i => i.id === item.id);
+    const existing = cart.find((i) => i._id === item._id);
     if (existing) {
-      setCart(cart.map(i => i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i));
+      setCart(
+        cart.map((i) =>
+          i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
+        )
+      );
     } else {
       setCart([...cart, { ...item, quantity: 1 }]);
     }
   };
 
   const decrement = (item) => {
-    const existing = cart.find(i => i.id === item.id);
+    const existing = cart.find((i) => i._id === item._id);
     if (existing) {
       if (existing.quantity === 1) {
-        setCart(cart.filter(i => i.id !== item.id));
+        setCart(cart.filter((i) => i._id !== item._id));
       } else {
-        setCart(cart.map(i => i.id === item.id ? { ...i, quantity: i.quantity - 1 } : i));
+        setCart(
+          cart.map((i) =>
+            i._id === item._id ? { ...i, quantity: i.quantity - 1 } : i
+          )
+        );
       }
     }
   };
 
   const addToCart = (item) => {
-    const quantity = getQuantity(item.id);
+    const quantity = getQuantity(item._id);
     if (quantity === 0) increment(item);
-    alert(`${item.name} added to cart 🛒`);
+    alert(`${item.name} added to cart 🐠🛒`);
   };
 
   return (
@@ -56,15 +80,8 @@ function FishFood({ cart, setCart }) {
       </Typography>
 
       <Grid container spacing={3} sx={{ alignItems: "stretch" }}>
-        {fishFoodItems.map((item) => (
-          <Grid
-            item
-            xs={12}
-            sm={6}
-            md={4}
-            key={item.id}
-            sx={{ display: "flex" }} // ensures card stretches
-          >
+        {products.map((item) => (
+          <Grid item xs={12} sm={6} md={4} key={item._id} sx={{ display: "flex" }}>
             <Card
               elevation={3}
               sx={{
@@ -73,17 +90,16 @@ function FishFood({ cart, setCart }) {
                 flexGrow: 1,
                 justifyContent: "space-between",
                 p: 2,
-                minHeight: 350, // uniform minimum height for all cards
+                minHeight: 350,
               }}
             >
               <Box>
                 <CardMedia
-                  component="img"
-                  height="150"
-                  image={item.image}
-                  alt={item.name}
-                  sx={{ objectFit: "contain", mb: 1 }}
-                />
+  component="img"
+  image={item.image}
+  alt={item.name}
+  sx={{ width: "100%", height: 200, objectFit: "contain" }}
+/>
                 <CardContent
                   sx={{
                     flexGrow: 1,
@@ -105,7 +121,7 @@ function FishFood({ cart, setCart }) {
                       WebkitBoxOrient: "vertical",
                     }}
                   >
-                    {item.description}
+                    {item.description || "Healthy fish food"}
                   </Typography>
                   <Typography variant="subtitle1" color="primary">
                     ₹{item.price}
@@ -127,8 +143,11 @@ function FishFood({ cart, setCart }) {
                   <RemoveIcon />
                 </IconButton>
                 <TextField
-                  value={getQuantity(item.id)}
-                  inputProps={{ readOnly: true, style: { textAlign: "center", width: 40 } }}
+                  value={getQuantity(item._id)}
+                  inputProps={{
+                    readOnly: true,
+                    style: { textAlign: "center", width: 40 },
+                  }}
                   variant="outlined"
                   size="small"
                   sx={{ mx: 1 }}

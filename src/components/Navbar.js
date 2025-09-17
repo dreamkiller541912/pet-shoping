@@ -78,6 +78,7 @@ function Navbar({ cart, user, setUser }) {
               <Button color="inherit" onClick={() => navigate("/signup")}>
                 Sign Up
               </Button>
+              
             </>
           ) : (
             // Normal logged-in user
@@ -91,6 +92,9 @@ function Navbar({ cart, user, setUser }) {
               <Typography variant="body1" sx={{ mr: 2 }}>
                 👋 Welcome, {user.name || user.email}
               </Typography>
+               <Button color="inherit" onClick={() => navigate("/orderhistory")}>
+                My Orders
+              </Button>
               <Button
                 color="inherit"
                 onClick={handleLogout}

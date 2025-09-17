@@ -16,7 +16,7 @@ import FishFood from "./pages/FishFood";
 import BirdFood from "./pages/BirdFood";
 import Cart from "./pages/Cart";
 import PaymentPage from "./pages/PaymentPage";
-
+import OrderHistory from "./pages/OrderHistory";  
 // Admin
 import AdminHome from "./admin/AdminHome";
 import UserManagement from "./admin/UserManagement";
@@ -111,6 +111,14 @@ function App() {
             element={
               <ProtectedRoute user={user}>
                 <PaymentPage cart={cart} setCart={setCart} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute user={user}>
+                <OrderHistory />
               </ProtectedRoute>
             }
           />
